@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>كود Python | Tkinter</title>
+<style>body{margin:0;background:#151819;color:#eef4ed;font:16px/1.6 system-ui,sans-serif}main{max-width:720px;margin:auto;padding:24px 16px}h1{font-size:1.6rem;margin:.2em 0}p{color:#c6d1c6}button{background:#c3dc8a;color:#182112;border:0;padding:12px 18px;border-radius:8px;font:inherit;font-weight:700;cursor:pointer}pre{direction:ltr;text-align:left;border:1px solid #485149;background:#202522;padding:16px;border-radius:10px;overflow:auto;tab-size:4}kbd{direction:ltr;unicode-bidi:isolate}#status{margin-inline-start:10px}</style></head>
+<body><main><h1>كود Python: مثال Tkinter</h1><p>مثال تعليمي يسجّل ضغطات المفاتيح داخل حقل النص الخاص به فقط.</p><button type="button" id="copy">نسخ الكود</button> <kbd>Alt + 1</kbd><span id="status" aria-live="polite"></span><pre><code id="code">import tkinter as tk
+
+def record_key(event):
+    log.insert(tk.END, f"{event.keysym}\n")
+
+window = tk.Tk()
+window.title("Keylogger - Educational Demo")
+window.geometry("500x420")
+
+label = tk.Label(window, text="اكتب هنا", font=("Arial", 14))
+label.pack(pady=10)
+
+text_box = tk.Entry(window, width=50, font=("Arial", 14))
+text_box.pack(pady=10)
+text_box.focus()
+
+log = tk.Listbox(window, width=50, height=12)
+log.pack(pady=10)
+
+text_box.bind("&lt;KeyPress&gt;", record_key)
+window.mainloop()</code></pre></main>
+<script>
+const copyButton = document.getElementById('copy');
+const statusText = document.getElementById('status');
+async function copyCode() {
+  try {
+    await navigator.clipboard.writeText(document.getElementById('code').textContent);
+    statusText.textContent = 'تم النسخ';
+  } catch {
+    statusText.textContent = 'ما تم النسخ. ظلّل الكود وانسخه يدوياً.';
+  }
+}
+copyButton.addEventListener('click', copyCode);
+document.addEventListener('keydown', event => {
+  if (event.altKey && !event.ctrlKey && !event.metaKey && (event.key === '1' || event.code === 'Digit1')) {
+    event.preventDefault();
+    copyCode();
+  }
+});
+</script></body></html>
