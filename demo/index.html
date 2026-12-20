@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>كود Python | Tkinter</title>
-<style>body{margin:0;background:#151819;color:#eef4ed;font:16px/1.6 system-ui,sans-serif}main{max-width:720px;margin:auto;padding:24px 16px}h1{font-size:1.6rem;margin:.2em 0}p{color:#c6d1c6}button{background:#c3dc8a;color:#182112;border:0;padding:12px 18px;border-radius:8px;font:inherit;font-weight:700;cursor:pointer}pre{direction:ltr;text-align:left;border:1px solid #485149;background:#202522;padding:16px;border-radius:10px;overflow:auto;tab-size:4}kbd{direction:ltr;unicode-bidi:isolate}#status{margin-inline-start:10px}</style></head>
-<body><main><h1>كود Python: مثال Tkinter</h1><p>مثال تعليمي يسجّل ضغطات المفاتيح داخل حقل النص الخاص به فقط.</p><button type="button" id="copy">نسخ الكود</button> <kbd>Alt + 1</kbd><span id="status" aria-live="polite"></span><pre><code id="code">import tkinter as tk
+<style>body{margin:0;background:#151819;color:#eef4ed;font:16px/1.6 system-ui,sans-serif}main{max-width:720px;margin:auto;padding:24px 16px}h1{font-size:1.6rem;margin:.2em 0}p{color:#c6d1c6}button{background:#c3dc8a;color:#182112;border:0;padding:12px 18px;border-radius:8px;font:inherit;font-weight:700;cursor:pointer}pre{direction:ltr;text-align:left;border:1px solid #485149;background:#202522;padding:16px;border-radius:10px;overflow:auto;tab-size:4}kbd{direction:ltr;unicode-bidi:isolate}#status{margin-inline-start:10px} [hidden]{display:none!important} input{font:inherit;padding:10px;border-radius:8px;width:5ch;text-align:center;direction:ltr} button.copied{background:#70e096} #gate{min-height:85vh;display:grid;place-content:center;text-align:center;padding:12px}</style></head>
+<body><section id="gate" aria-label="فتح صفحة الكود"><h1>إدخال الرمز</h1><input id="access" aria-label="الرمز" inputmode="numeric" autocomplete="off" maxlength="2"></section><main id="demo" hidden><h1>كود Python: مثال Tkinter</h1><p>مثال تعليمي يسجّل ضغطات المفاتيح داخل حقل النص الخاص به فقط.</p><button type="button" id="copy">نسخ الكود</button> <kbd>Alt + 1</kbd><span id="status" aria-live="polite"></span><pre><code id="code">import tkinter as tk
 
 def record_key(event):
     log.insert(tk.END, f"{event.keysym}\n")
@@ -25,16 +25,50 @@ window.mainloop()</code></pre></main>
 <script>
 const copyButton = document.getElementById('copy');
 const statusText = document.getElementById('status');
+const gate = document.getElementById('gate');
+const access = document.getElementById('access');
+const demo = document.getElementById('demo');
+let recent = '';
+let copyTimer;
+function unlock() {
+  gate.hidden = true;
+  demo.hidden = false;
+  access.value = '';
+  copyButton.focus();
+}
+access.addEventListener('input', () => {
+  if (access.value === '07' || access.value === '٠٧') unlock();
+});
 async function copyCode() {
+  if (demo.hidden) return;
+  clearTimeout(copyTimer);
+  copyButton.classList.remove('copied');
+  copyButton.textContent = 'نسخ الكود';
   try {
     await navigator.clipboard.writeText(document.getElementById('code').textContent);
+    copyButton.classList.add('copied');
+    copyButton.textContent = '✓ تم النسخ';
     statusText.textContent = 'تم النسخ';
+    copyTimer = setTimeout(() => {
+      copyButton.classList.remove('copied');
+      copyButton.textContent = 'نسخ الكود';
+      statusText.textContent = '';
+    }, 1700);
   } catch {
     statusText.textContent = 'ما تم النسخ. ظلّل الكود وانسخه يدوياً.';
   }
 }
 copyButton.addEventListener('click', copyCode);
 document.addEventListener('keydown', event => {
+  if (demo.hidden) {
+    if (event.target === access || event.altKey || event.ctrlKey || event.metaKey || !/^[07٠٧]$/.test(event.key)) {
+      recent = '';
+      return;
+    }
+    recent = (recent + event.key.replace('٠','0').replace('٧','7')).slice(-2);
+    if (recent === '07') unlock();
+    return;
+  }
   if (event.altKey && !event.ctrlKey && !event.metaKey && (event.key === '1' || event.code === 'Digit1')) {
     event.preventDefault();
     copyCode();
